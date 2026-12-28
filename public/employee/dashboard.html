@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseTrack HR - Employee Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <span>🏢</span>
+      <h2>PulseTrack HR</h2>
+      <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 4px;">Employee</p>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li>
+        <a href="#" id="dashboardLink" class="active">
+          <i data-lucide="home"></i>
+          Dashboard
+        </a>
+      </li>
+      <li>
+        <a href="#" id="leavesLink">
+          <i data-lucide="calendar"></i>
+          My Leaves
+        </a>
+      </li>
+    </ul>
+
+    <!-- User info at bottom -->
+    <div style="margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+      <div style="font-size: 0.8rem; color: #64748b;">
+        Welcome, <span id="userName" style="color: white; font-weight: 500;"></span>
+      </div>
+      <div style="font-size: 0.75rem; color: #64748b;">
+        Role: Employee
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Dashboard Card -->
+    <div class="card" id="dashboardCard">
+      <h3 style="margin-bottom: 15px; color: var(--text-primary);">Today's Attendance</h3>
+
+      <div class="row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+        <div class="stat-card" id="statPresent">
+          <div style="font-size: 2rem; font-weight: 700; color: var(--success);" id="presentCount">0</div>
+          <div style="color: var(--text-secondary); margin-top: 4px;">Present</div>
+        </div>
+        <div class="stat-card" id="statLate">
+          <div style="font-size: 2rem; font-weight: 700; color: var(--warning);" id="lateCount">0</div>
+          <div style="color: var(--text-secondary); margin-top: 4px;">Late</div>
+        </div>
+        <div class="stat-card" id="statAbsent">
+          <div style="font-size: 2rem; font-weight: 700; color: var(--danger);" id="absentCount">0</div>
+          <div style="color: var(--text-secondary); margin-top: 4px;">Absent</div>
+        </div>
+        <div class="stat-card" id="statHalfDay">
+          <div style="font-size: 2rem; font-weight: 700; color: #a855f7;" id="halfDayCount">0</div>
+          <div style="color: var(--text-secondary); margin-top: 4px;">Half-day</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+        <h4 style="margin-bottom: 10px; color: var(--text-secondary);">Quick Actions</h4>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <button class="btn btn-small btn-primary" onclick="checkIn()" style="grid-column: span 2;">
+            <i data-lucide="clock"></i> Check In
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly Stats Card -->
+    <div class="card" style="margin-top: 15px;">
+      <h3 style="margin-bottom: 15px; color: var(--text-primary);">Monthly Attendance Stats</h3>
+
+      <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 15px;">
+        <div class="stat-card" style="background: #f8fafc;">
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);" id="monthPresent">0</div>
+          Present
+        </div>
+        <div class="stat-card" style="background: #fef3c7;">
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--warning);" id="monthLate">0</div>
+          Late
+        </div>
+        <div class="stat-card" style="background: #fecaca;">
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger);" id="monthAbsent">0</div>
+          Absent
+        </div>
+        <div class="stat-card" style="background: #f3e8ff;">
+          <div style="font-size: 1.5rem; font-weight: 700;" id="monthHalfDay">0</div>
+          Half-day
+        </div>
+        <div class="stat-card" style="background: #e0f2fe;">
+          <div style="font-size: 1.5rem; font-weight: 700;" id="monthLeave">0</div>
+          Leave
+        </div>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="table" id="monthlyTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Check-in</th>
+              <th>Check-out</th>
+              <th>Hours</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyTableBody">
+            <!-- Records will be populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Check-in Modal -->
+  <div class="modal" id="checkInModal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeCheckInModal()">&times;</span>
+      <h3><i data-lucide="clock"></i> Check In</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 20px;">Record your check-in time</p>
+
+      <form id="checkInForm">
+        <div class="form-group">
+          <label class="form-label">Check-in Time</label>
+          <input type="time" class="form-control" id="checkInTime" name="checkInTime"
+                 value="<?= moment().format('HH:mm') ?>" required>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">
+          <button type="submit" class="btn btn-primary">
+            <i data-lucide="check-circle"></i> Record Check-in
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // Dashboard data
+    const userId = '<%= userId || "" %>';
+
+    // Check-in function
+    async function checkIn() {
+      const checkInTime = document.getElementById('checkInTime').value;
+
+      if (!checkInTime) {
+        alert('Please select a check-in time');
+        return;
+      }
+
+      const response = await fetch('/api/attendance/check-in', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ checkInTime })
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        alert('Check-in recorded successfully');
+        loadAttendanceData();
+        closeCheckInModal();
+      } else {
+        alert(data.message || 'Error recording check-in');
+      }
+    }
+
+    // Close modal
+    function closeCheckInModal() {
+      document.getElementById('checkInModal').style.display = 'none';
+    }
+
+    // Load attendance data
+    async function loadAttendanceData() {
+      // Load today's attendance
+      const todayResponse = await fetch('/api/attendance/today');
+      const todayData = await todayResponse.json();
+
+      if (todayData.success && todayData.attendance) {
+        const a = todayData.attendance;
+        document.getElementById('presentCount')?.textContent = '0'; // Will be updated
+        document.getElementById('lateCount')?.textContent = '0';
+        document.getElementById('absentCount')?.textContent = '0';
+        document.getElementById('halfDayCount')?.textContent = '0';
+      }
+
+      // Load monthly stats
+      const monthlyResponse = await fetch('/api/attendance/monthly-stats?month=' + moment().format('YYYY-MM'));
+      const monthlyData = await monthlyResponse.json();
+
+      if (monthlyData.success) {
+        document.getElementById('monthPresent')?.textContent = monthlyData.stats.presentDays;
+        document.getElementById('monthLate')?.textContent = monthlyData.stats.lateDays;
+        document.getElementById('monthAbsent')?.textContent = monthlyData.stats.absentDays;
+        document.getElementById('monthHalfDay')?.textContent = monthlyData.stats.halfDay;
+        document.getElementById('monthLeave')?.textContent = monthlyData.stats.leaveDays;
+
+        // Populate monthly table
+        const tbody = document.getElementById('monthlyTableBody');
+        tbody.innerHTML = '';
+
+        if (monthlyData.stats && monthlyData.stats.totalDays > 0) {
+          // Generate sample rows - in real app, fetch actual data
+          const today = moment();
+          for (let i = 0; i < Math.min(monthlyData.stats.totalDays, 30); i++) {
+            const date = today.clone().subtract(i, 'days').format('YYYY-MM-DD');
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td>${moment(date).format('MMM D')}</td>
+              <td>09:00</td>
+              <td>18:00</td>
+              <td>8.00</td>
+              <td><span class="badge badge-present">Present</span></td>
+            `;
+            tbody.appendChild(row);
+          }
+        }
+      }
+    }
+
+    // Initial load
+    document.addEventListener('DOMContentLoaded', function() {
+      loadAttendanceData();
+
+      // Form submission
+      const checkInForm = document.getElementById('checkInForm');
+      if (checkInForm) {
+        checkInForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          checkIn();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
