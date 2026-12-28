@@ -15,7 +15,7 @@
         <p style="color: var(--text-secondary); font-size: 0.9rem;">Office Attendance System</p>
       </div>
 
-      <form id="loginForm" action="/api/auth/login" method="POST">
+      <form id="loginForm">
         <div class="form-group">
           <label class="form-label" for="email">Email Address</label>
           <input type="email" class="form-control" id="email" name="email"
@@ -25,13 +25,15 @@
         <div class="form-group">
           <label class="form-label" for="password">Password</label>
           <input type="password" class="form-control" id="password" name="password"
-                 placeholder "enter your password" required autocomplete="current-password">
+                 placeholder="enter your password" required autocomplete="current-password">
         </div>
 
         <button type="submit" class="btn btn-primary w-full" style="width: 100%; padding: 12px; margin-top: 10px;">
           <span>Login</span>
         </button>
       </form>
+
+      <p id="errorMsg" style="color: red; text-align: center; margin-top: 12px; display: none;"></p>
 
       <div style="margin-top: 20px; text-align: center;">
         <a href="/forgot-password" style="color: var(--primary-blue); font-size: 0.85rem; text-decoration: underline;">
@@ -42,14 +44,46 @@
   </div>
 
   <script>
-    // Form submission with client-side validation
-    document.getElementById('loginForm')?.addEventListener('submit', function(e) {
+    // Backend URL: localhost par empty, production (Vercel) par Render URL
+    const API_BASE = window.location.hostname === 'localhost'
+      ? ''
+      : 'https://pulsetrack-hr.onrender.com'; // apna Render URL confirm karo
+
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value.trim();
+      const errorEl = document.getElementById('errorMsg');
+      errorEl.style.display = 'none';
 
       if (!email || !password) {
-        alert('Please enter both email and password');
-        e.preventDefault();
+        errorEl.textContent = 'Please enter both email and password';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      try {
+        const response = await fetch(API_BASE + '/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          errorEl.textContent = data.message || 'Login failed';
+          errorEl.style.display = 'block';
+          return;
+        }
+
+        // Role-based redirect
+        window.location.href = API_BASE + (data.redirect || '/employee');
+      } catch (err) {
+        errorEl.textContent = 'Network error: ' + err.message;
+        errorEl.style.display = 'block';
       }
     });
   </script>
